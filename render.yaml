@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: trip-chit-bowl
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_PIN
+        sync: false

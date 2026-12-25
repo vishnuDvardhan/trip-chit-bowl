@@ -1,0 +1,9 @@
+{
+  "name": "trip-chit-bowl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Friends drop trip ideas into a shared bowl; the host draws one.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
