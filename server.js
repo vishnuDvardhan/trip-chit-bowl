@@ -32,8 +32,8 @@ function save() {
 }
 
 const publicState = () => ({
-  // Places stay secret until drawn: viewers only learn who added a chit.
-  chits: state.chits.map(({ id, name, at }) => ({ id, name, at })),
+  // Chits are anonymous: viewers learn neither names nor places. A draw reveals only the place.
+  chits: state.chits.map(({ id, at }) => ({ id, at })),
   draw: state.draw,
 });
 
@@ -146,7 +146,7 @@ const server = http.createServer(async (req, res) => {
       if (!isHost(req)) return send(res, 403, { error: 'Only the host can shake the bowl.' });
       if (!state.chits.length) return send(res, 400, { error: 'The bowl is empty.' });
       const c = state.chits[crypto.randomInt(state.chits.length)];
-      state.draw = { id: crypto.randomUUID(), chit: c.id, place: c.place, name: c.name, at: Date.now() };
+      state.draw = { id: crypto.randomUUID(), chit: c.id, place: c.place, at: Date.now() };
       broadcast();
       return send(res, 200, state.draw);
     }

@@ -172,7 +172,7 @@ function renderList(){
     const sw=document.createElement('i');sw.style.background=colorOf(c.id);
     const own=mine[c.id];
     const sp=document.createElement('span');sp.textContent=own&&own.place?own.place:'Folded chit';
-    const em=document.createElement('em');em.textContent=own?c.name+' (yours, only you see this)':c.name;
+    const em=document.createElement('em');em.textContent=own?'yours, only you see this':'';
     li.append(sw,sp,em);
     if(mine[c.id]||isHost){const b=document.createElement('button');b.type='button';b.textContent='Remove';b.dataset.id=c.id;li.append(b)}
     ul.append(li);
@@ -192,7 +192,7 @@ function setChits(list){chits=list.filter(c=>c&&c.id).sort((a,b)=>(a.at||0)-(b.a
 function showLast(d){
   const p=$('last');p.textContent='';
   if(!d||!d.place)return;
-  p.append('Last draw: ');const b=document.createElement('b');b.textContent=d.place;p.append(b,' — '+(d.name||'someone')+"'s chit");
+  p.append('Last draw: ');const b=document.createElement('b');b.textContent=d.place;p.append(b);
 }
 
 // ---- server ----
@@ -241,7 +241,7 @@ function finish(d){
     if(el)el.classList.add('gone');
     current=d;
     $('rPlace').textContent=d.place;
-    $('rWho').textContent=(d.name||'Someone')+"'s chit";
+    $('rWho').textContent='Pack your bags!';
     $('rRemove').hidden=!isHost||!chits.some(c=>c.id===d.chit);
     $('reveal').classList.add('on');showLast(d);
     busy=false;$('draw').disabled=chits.length===0;
