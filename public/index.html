@@ -138,6 +138,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let isHost=false,pin=store.get('chitbowl-pin',''),chits=[],pos={},els={},busy=false,lastKey=null,drawLoaded=false,current=null;
 let mine=store.get('chitbowl-tokens',{});
 if(!mine||typeof mine!=='object'||Array.isArray(mine))mine={};
+for(const k in mine)if(typeof mine[k]==='string')mine[k]={token:mine[k],place:''};
+const tok=id=>(mine[id]&&mine[id].token)||'';
 if(!$('name').value)$('name').value=store.get('chitbowl-name','');
 
 const colorOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
@@ -168,8 +170,9 @@ function renderList(){
   for(const c of chits){
     const li=document.createElement('li');
     const sw=document.createElement('i');sw.style.background=colorOf(c.id);
-    const sp=document.createElement('span');sp.textContent=c.place;
-    const em=document.createElement('em');em.textContent=c.name;
+    const own=mine[c.id];
+    const sp=document.createElement('span');sp.textContent=own&&own.place?own.place:'Folded chit';
+    const em=document.createElement('em');em.textContent=own?c.name+' (yours, only you see this)':c.name;
     li.append(sw,sp,em);
     if(mine[c.id]||isHost){const b=document.createElement('button');b.type='button';b.textContent='Remove';b.dataset.id=c.id;li.append(b)}
     ul.append(li);
@@ -185,7 +188,7 @@ function applyRole(){
   if(!isHost)$('rRemove').hidden=true;
   renderList();
 }
-function setChits(list){chits=list.filter(c=>c&&c.id&&c.place).sort((a,b)=>(a.at||0)-(b.at||0));render()}
+function setChits(list){chits=list.filter(c=>c&&c.id).sort((a,b)=>(a.at||0)-(b.at||0));render()}
 function showLast(d){
   const p=$('last');p.textContent='';
   if(!d||!d.place)return;
@@ -269,7 +272,7 @@ $('form').addEventListener('submit',async e=>{
   $('add').disabled=true;
   try{
     const r=await call('POST','/api/chits',{name,place:pl});
-    mine[r.id]=r.token;store.set('chitbowl-tokens',mine);renderList();
+    mine[r.id]={token:r.token,place:pl};store.set('chitbowl-tokens',mine);renderList();
     $('place').value='';$('place').focus();
   }catch(err){$('count').textContent=err.message}
   $('add').disabled=false;
@@ -277,7 +280,7 @@ $('form').addEventListener('submit',async e=>{
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-id]');if(!b)return;
   const id=b.dataset.id;
-  try{await call('DELETE','/api/chits/'+encodeURIComponent(id),{token:mine[id]||''});delete mine[id];store.set('chitbowl-tokens',mine)}
+  try{await call('DELETE','/api/chits/'+encodeURIComponent(id),{token:tok(id)});delete mine[id];store.set('chitbowl-tokens',mine)}
   catch(err){$('count').textContent=err.message}
 });
 let armT=null;

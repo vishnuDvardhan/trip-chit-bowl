@@ -32,7 +32,8 @@ function save() {
 }
 
 const publicState = () => ({
-  chits: state.chits.map(({ token, ...c }) => c),
+  // Places stay secret until drawn: viewers only learn who added a chit.
+  chits: state.chits.map(({ id, name, at }) => ({ id, name, at })),
   draw: state.draw,
 });
 
